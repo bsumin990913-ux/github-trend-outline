@@ -66,8 +66,7 @@ h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.02em;text-alig
 .bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 @media (min-width:768px) and (min-height:560px) and (min-aspect-ratio:1/1){
-  html{scroll-snap-type:y mandatory;scroll-padding-bottom:var(--bar)}
-  .slide{scroll-snap-align:start;height:calc(100svh - var(--bar))}
+  .slide{height:calc(100svh - var(--bar))}
 }
 @media (max-width:767px),(max-aspect-ratio:1/1){
   :root{--pad:21px}
@@ -94,12 +93,9 @@ h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.02em;text-alig
 
 .eyes{transform:translate(var(--ex,0),var(--ey,0));transition:transform .15s ease-out}
 @media (prefers-reduced-motion:no-preference){
-  html{scroll-behavior:smooth}
   .bob{animation:bob 1.6s ease-in-out infinite alternate}
   .bot .lid{animation:blink 5.2s linear infinite;transform-box:fill-box;transform-origin:center}
   .d1,.d1 .lid{animation-delay:-.7s}.d2,.d2 .lid{animation-delay:-1.9s}.d3,.d3 .lid{animation-delay:-3.1s}
-  .js .rise{opacity:0;translate:0 40px}
-  .js .on .rise{opacity:1;translate:0 0;transition:opacity .35s ease-out var(--w,0s),translate .7s var(--pop) var(--w,0s)}
 }
 @keyframes bob{to{translate:0 -3px}}
 @keyframes blink{0%,61%,69%,to{scale:1}65%{scale:1 .18}}
@@ -110,7 +106,7 @@ h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.02em;text-alig
 .bar button[aria-expanded=true]{background:var(--orange)}
 
 /* 본문 13장 공통 */
-.sk{height:auto!important;font-size:max(16px,calc(var(--u)*1.5));line-height:1.5}
+.sk{font-size:max(16px,calc(var(--u)*1.5));line-height:1.5}
 .sk a{color:inherit;overflow-wrap:anywhere;text-underline-offset:4px;text-decoration-thickness:1px}
 .sk a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .sk-part{align-self:stretch;padding-top:calc(var(--u)*1.4);font-size:16px;font-weight:600;line-height:1.4}
@@ -276,10 +272,6 @@ h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.02em;text-alig
 .wk-bots .bot:nth-child(1){left:1.5%;top:9%;rotate:-9deg}.wk-bots .bot:nth-child(2){right:3%;top:7%;rotate:8deg}
 .wk-bots .bot:nth-child(3){left:1.5%;bottom:5%;rotate:7deg}.wk-bots .bot:nth-child(4){right:2%;bottom:4%;rotate:-7deg}
 
-@media (prefers-reduced-motion:no-preference){
-  .js .st-frame u{scale:0 1}
-  .js .on .st-frame u,.js .on.sk u{scale:1 1;transition:scale .9s cubic-bezier(.2,.8,.2,1) var(--w,0s)}
-}
 @media (max-width:767px),(max-aspect-ratio:1/1){
   .sk{min-height:0;padding-bottom:44px;font-size:17px}
   .sk-part{padding-top:26px}
@@ -306,3 +298,122 @@ h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.02em;text-alig
   .sk .wk-bots{position:static;display:flex;justify-content:center;gap:10px;margin-top:32px}.wk-bots .bot{position:static;width:72px;height:72px}
   .bar{gap:6px}.bar-name{display:none}.bar-no{margin-right:auto}
 }
+
+/* 좌우로 넘기는 무대. 스크립트가 없거나 인쇄할 때는 위아래로 이어진 문서로 보인다 */
+@media screen{
+  html.js,.js body{height:100%;overflow:hidden;overscroll-behavior:none}
+  .js main{position:fixed;inset:0 0 var(--bar);overflow:clip}
+  .js .slide{position:absolute;inset:0;height:auto;min-height:0;overflow:hidden auto;scrollbar-width:none;overscroll-behavior:none;touch-action:pan-y;translate:100% 0;visibility:hidden}
+  .js .slide::-webkit-scrollbar{display:none}
+  .js .slide.past{translate:-100% 0}
+  .js .slide.cur{translate:0 0;visibility:visible}
+  .js .slide:not(.on) .bob,.js .slide:not(.on) .lid{animation:none}
+  .bar::before{content:"";position:absolute;left:0;right:0;top:-2px;height:4px;background:var(--ink);transform-origin:left;scale:var(--p,0) 1}
+}
+@media print{.bar,.note{display:none}.slide{break-after:page}}
+
+/* 장면별 등장 효과. .on이 붙을 때마다 다시 재생된다. --d: 화면이 넘어오는 동안 기다리는 시간, --i: 형제 중 순서 */
+@media screen and (prefers-reduced-motion:no-preference){
+  .js .slide{transition:translate .75s cubic-bezier(.7,0,.2,1),visibility 0s .75s}
+  .js .slide.cur{transition-delay:0s}
+  .bar::before{transition:scale .75s cubic-bezier(.7,0,.2,1)}
+  .slide{--d:.25s;--out:cubic-bezier(.16,1,.3,1)}
+  :where(.slide *){--i:0}
+  :where(.slide :nth-child(2)){--i:1}:where(.slide :nth-child(3)){--i:2}:where(.slide :nth-child(4)){--i:3}:where(.slide :nth-child(5)){--i:4}
+  :where(.slide :nth-child(6)){--i:5}:where(.slide :nth-child(7)){--i:6}:where(.slide :nth-child(8)){--i:7}:where(.slide :nth-child(n+9)){--i:8}
+
+  /* 공통: 제목은 줄마다 아래에서 드러나고, 상자는 차례로 올라온다 */
+  .on .sk-part{animation:from-left .6s var(--out) var(--d) backwards}
+  .on h1>span,.on h2>span,.on h2:not(:has(span)){animation:reveal .8s var(--out) calc(var(--d) + var(--i)*.12s) backwards}
+  .on .rise{animation:up .8s var(--out) calc(var(--d) + .2s + var(--w,0s)) backwards}
+  .on .sk-dl>div{animation:from-right .6s var(--out) calc(var(--d) + .55s + var(--i)*.1s) backwards}
+  .on .sk-links a{animation:pop .5s var(--pop) calc(var(--d) + 1s + var(--i)*.1s) backwards}
+  .on .sk-foot{animation:fade .6s ease-out calc(var(--d) + 1.1s) backwards}
+  .on .art>.sc>*{animation:draw .55s var(--out) calc(var(--d) + .45s + var(--i)*.09s) backwards}
+
+  /* 1 표지 */
+  .on .cv-inline .bot{animation:tumble 1s var(--pop) calc(var(--d) + .5s) backwards}
+  .on .cv-sub{animation:fade .6s ease-out calc(var(--d) + .4s) backwards}
+  .on .cv-window{animation:up-far .9s var(--out) calc(var(--d) + .15s) backwards}
+  .on .cv-item{animation:none}
+  .on .cv-tab,.on .cv-item>.bot{animation:pop .6s var(--pop) calc(var(--d) + .55s + var(--w,0s)*1.5) backwards}
+  .on .cv-ai{animation:jump 1s var(--out) calc(var(--d) + 1s) backwards}
+
+  /* 2 그대로인 것과 더해진 것 */
+  .on .pr-old p{animation:from-left .6s var(--out) calc(var(--d) + .2s + var(--i)*.1s) backwards}
+  .on .pr-new{animation:from-far .85s var(--out) calc(var(--d) + .5s) backwards}
+  .on .pr-new p{animation:from-right .6s var(--out) calc(var(--d) + .8s + var(--i)*.12s) backwards}
+  .on .pr-new p>svg{animation:pop .6s var(--pop) calc(var(--d) + 1.2s) backwards}
+
+  /* 3 예전과 요즘 비교: 양쪽에서 들어온다 */
+  .on .cp-old{animation:from-left .8s var(--out) calc(var(--d) + .15s) backwards}
+  .on .cp-new{animation:from-far .85s var(--out) calc(var(--d) + .45s) backwards}
+  .on .cp-scene>*{animation:draw .55s var(--out) calc(var(--d) + .6s + var(--i)*.13s) backwards}
+  .on .cp-list li{animation:fade .5s ease-out calc(var(--d) + .7s + var(--i)*.1s) backwards}
+  .on .cp-peek{animation:peek .7s var(--pop) calc(var(--d) + 1.2s) backwards}
+
+  /* 4 스타 수: 막대가 자란다(숫자는 deck.js) */
+  .on .st-frame li{animation:fade .5s ease-out calc(var(--d) + var(--w,0s)) backwards}
+  .on .st-frame u{animation:grow 1.3s var(--out) calc(var(--d) + .3s + var(--w,0s)) backwards}
+
+  /* 5 용어: 카드가 뒤집히며 펼쳐진다 */
+  .on .tm-track article{animation:flip .9s var(--out) calc(var(--d) + .15s + var(--i)*.16s) backwards}
+  .on .tm-top .bot{animation:pop .7s var(--pop) calc(var(--d) + .6s + var(--i)*.16s) backwards}
+  .on .tm-2 .tm-top .bot{animation-delay:calc(var(--d) + .76s)}.on .tm-3 .tm-top .bot{animation-delay:calc(var(--d) + .92s)}
+
+  /* 6 SNS: 1, 2, 3 순서로 이어진다 */
+  .on .ws-grid p{animation:up .6s var(--out) calc(var(--d) + .15s + var(--i)*.09s) backwards}
+  .on .ws-row>li{animation:from-left .7s var(--out) calc(var(--d) + .5s + var(--i)*.28s) backwards}
+  .on .ws-row li+li::before{animation:fade .4s ease-out calc(var(--d) + .8s + var(--i)*.28s) backwards}
+
+  /* 10 직무별 저장소 */
+  .on .ro-grid section{animation:up .7s var(--out) calc(var(--d) + .15s + var(--i)*.2s) backwards}
+  .on .ro-grid .bot{animation:roll .9s var(--out) calc(var(--d) + .5s) backwards}
+  .on .ro-grid blockquote{animation:bubble .6s var(--pop) calc(var(--d) + .9s) backwards}
+
+  /* 11 찾는 방법 */
+  .on .fi-tip{animation:from-left .7s var(--out) calc(var(--d) + .1s) backwards}
+  .on .fi-tip .bot{animation:jump .9s var(--out) calc(var(--d) + .4s) backwards}
+  .on .fi-grid li{animation:from-far .75s var(--out) calc(var(--d) + .2s + var(--i)*.13s) backwards}
+
+  /* 12 저장소에서 볼 곳 */
+  .on .ck-grid li{animation:from-right .6s var(--out) calc(var(--d) + .35s + var(--i)*.15s) backwards}
+  .on .ck-grid ol>li::before{animation:pop .55s var(--pop) calc(var(--d) + .5s + var(--i)*.15s) backwards}
+
+  /* 13 네 단계 */
+  .on .sp-row>li{animation:wipe .7s var(--out) calc(var(--d) + .15s + var(--i)*.22s) backwards}
+  .on .sp-row>li::before{animation:drop .7s var(--pop) calc(var(--d) + .3s + var(--i)*.22s) backwards}
+  .on .sp-ex{animation:up .8s var(--out) calc(var(--d) + 1s) backwards}
+  .on .sp-ex .bot{animation:jump .9s var(--out) calc(var(--d) + 1.4s) backwards}
+  .on .sp-ex pre{animation:wipe .9s steps(24) calc(var(--d) + 1.4s) backwards}
+
+  /* 14 확인할 것 */
+  .on .sf-num{animation:from-left .8s var(--out) calc(var(--d) + .15s) backwards}
+  .on .sf-grid li,.on .sf-lic>div{animation:from-right .55s var(--out) calc(var(--d) + .35s + var(--i)*.1s) backwards}
+  .on .sf-lic>div{animation-delay:calc(var(--d) + .85s + var(--i)*.1s)}
+  .on .sf-grid li::before{animation:pop .5s var(--pop) calc(var(--d) + .5s + var(--i)*.1s) backwards}
+
+  /* 15 이번 주에 해 볼 일: 네 귀퉁이에서 캐릭터가 뛰어든다 */
+  .on .wk-body li{animation:up .7s var(--out) calc(var(--d) + .2s + var(--i)*.14s) backwards}
+  .on .wk-body li::before{animation:pop .5s var(--pop) calc(var(--d) + .35s + var(--i)*.14s) backwards}
+  .on .wk-body p{animation:fade .7s ease-out calc(var(--d) + 1s) backwards}
+  .on .wk-bots .bot{animation:jump 1s var(--out) calc(var(--d) + .6s + var(--i)*.15s) backwards}
+}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{opacity:0;translate:0 56px}}
+@keyframes up-far{from{translate:0 100%}}
+@keyframes from-left{from{opacity:0;translate:-72px 0}}
+@keyframes from-right{from{opacity:0;translate:56px 0}}
+@keyframes from-far{from{opacity:0;translate:45% 0}}
+@keyframes reveal{from{translate:0 80%;clip-path:inset(0 -5% 100%)}to{clip-path:inset(-15% -5%)}}
+@keyframes pop{from{opacity:0;scale:.4}}
+@keyframes draw{from{opacity:0;translate:0 18px}}
+@keyframes grow{from{scale:0 1}}
+@keyframes wipe{from{clip-path:inset(-5% 100% -5% 0)}to{clip-path:inset(-5% 0 -5% 0)}}
+@keyframes drop{from{opacity:0;translate:0 -60px}}
+@keyframes flip{from{opacity:0;transform:perspective(1200px) rotateY(-70deg)}}
+@keyframes roll{from{opacity:0;translate:-120px 0;rotate:-200deg}}
+@keyframes tumble{from{opacity:0;translate:0 -140%;rotate:-160deg}}
+@keyframes bubble{from{opacity:0;scale:.6;transform-origin:0 100%}to{transform-origin:0 100%}}
+@keyframes peek{from{opacity:0;translate:0 60%;scale:.6}}
+@keyframes jump{0%{opacity:0;translate:0 130%;scale:.8 1.2}45%{opacity:1;translate:0 -28%;scale:.96 1.06}72%{translate:0 0;scale:1.1 .88}to{translate:0 0;scale:1}}
